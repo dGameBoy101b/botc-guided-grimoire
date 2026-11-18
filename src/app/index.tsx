@@ -1,10 +1,14 @@
-import { Text, View, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
+import { StyleSheet, Text } from "react-native";
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Index() {
+  const router = useRouter();
+  router.navigate("./player_names");
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <SafeAreaView style={styles.container}>
+      <Text>Press "New Game" to start.</Text>
+    </SafeAreaView>
   );
 }
 
