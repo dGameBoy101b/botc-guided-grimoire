@@ -1,49 +1,61 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, FlatList, Text, TextInput, View } from 'react-native';
+import { v7 as uuid } from 'uuid';
 
 export default function PlayerNames() {
 
-	let [playerNames, setPlayerNames] = useState(["", "", "", "", ""]);
-
-	function setPlayerName(event) {
-		const index = event.target.dataset.index;
-		const name = event.target.value;
-		setPlayerNames(playerNames.with(index, name));
+	class Player {
+		readonly id: string = uuid();
+		name: string = "";
 	}
-	function deletePlayerName(event) {
-		if (playerNames.length <= 5) {
-			alert("Cannot delete: Must have at least 5 players");
-			return;
+	const [players, setPlayers] = useState([new Player(), new Player(), new Player(), new Player(), new Player()]);
+	console.debug("Rendered player names: %o", players);
+
+	function renderPlayerName({ item, index }: { item: Player, index: number }) {
+		function setPlayerName(index: number) {
+			return function (value: string) {
+				console.debug("Set player name %d: %s", index, value);
+				const new_players = [...players];
+				new_players[index].name = value;
+				setPlayers(new_players);
+			};
 		}
-		const index = event.target.dataset.index;
-		setPlayerNames([...playerNames.slice(0, index), ...playerNames.slice(index + 1)]);
+		function deletePlayer(index: number) {
+			return function () {
+				if (players.length <= 5) {
+					alert("Cannot delete: Must have at least 5 players");
+					return;
+				}
+				console.debug("Deleted player name %d: %o", index, players[index]);
+				setPlayers([...players.slice(0, index), ...players.slice(index + 1)]);
+			};
+		}
+		console.debug("Rendering player %d: %o", index, item);
+		return (
+			<View style={{ flexDirection: "row" }}>
+				<Text style={{ textAlignVertical: "center" }}>{index + 1}.</Text>
+				<TextInput style={{ flexGrow: 1 }} inputMode="text" value={item.name} onChangeText={setPlayerName(index)} />
+				<Button onPress={deletePlayer(index)} title='🗑' color="red" />
+			</View>
+		);
 	}
-	const playerNameFields = playerNames.map((playerName: string, index: number) => <>
-		<li>
-			<input type="text" required data-index={index} value={playerName} onChange={setPlayerName}></input>
-			<button onClick={deletePlayerName} data-index={index}>Delete</button>
-		</li>
-	</>);
 
-	function addPlayerName(event) {
-		setPlayerNames(playerNames.concat([""]));
+	function addPlayer() {
+		setPlayers(players.concat([new Player()]));
 	}
-	function submit(event){
-		event.preventDefault();
+	function submit() {
 		const router = useRouter();
 		router.navigate("./script");
 	}
 
-	return <>
-		<SafeAreaView>
-			<form id="player_names" onSubmitCapture={submit}>
-				<button onClick={addPlayerName}>Add Player</button>
-				<ol id="player_name_list">
-					{playerNameFields}
-				</ol>
-				<input type="submit" value="Confirm" />
-			</form>
-		</SafeAreaView>
-	</>;
+	return (
+		<View style={{ height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
+			<FlatList style={{ flexGrow: 1 }} renderItem={renderPlayerName} data={players} />
+			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+				<Button onPress={addPlayer} title="Add Player" />
+				<Button onPress={submit} title="Confirm" />
+			</View>
+		</View>
+	);
 }
