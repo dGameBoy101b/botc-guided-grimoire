@@ -1,10 +1,9 @@
 import { useRouter } from 'expo-router';
 import { Button, FlatList, Text, TextInput, View } from 'react-native';
-import Header from '../components/header';
 import { Player, usePlayersReducer } from '../components/players';
 
-export default function PlayerNames({ onOpenMenu }: { onOpenMenu: () => void }) {
-
+export default function PlayerNames() {
+	const router = useRouter();
 	const [players, dispatch] = usePlayersReducer();
 
 	function renderPlayerName({ item, index }: { item: Player, index: number }) {
@@ -18,18 +17,16 @@ export default function PlayerNames({ onOpenMenu }: { onOpenMenu: () => void }) 
 	}
 
 	function submit() {
-		const router = useRouter();
-		router.navigate("./script");
+		router.replace("./script");
 	}
 
-	return (
+	return (<>
 		<View style={{ height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
-			<Header title="Players" onOpenMenu={onOpenMenu} />
 			<FlatList style={{ flexGrow: 1 }} renderItem={renderPlayerName} data={players} />
 			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 				<Button onPress={() => dispatch({ type: "add" })} title="Add Player" />
 				<Button onPress={submit} title="Confirm" />
 			</View>
 		</View>
-	);
+	</>);
 }
