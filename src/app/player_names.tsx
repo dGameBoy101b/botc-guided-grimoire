@@ -2,8 +2,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Button, FlatList, Text, TextInput, View } from 'react-native';
 import { v7 as uuid } from 'uuid';
+import Header from '../components/header';
 
-export default function PlayerNames() {
+export default function PlayerNames({ onOpenMenu }: { onOpenMenu: () => void }) {
 
 	class Player {
 		readonly id: string = uuid();
@@ -51,6 +52,7 @@ export default function PlayerNames() {
 
 	return (
 		<View style={{ height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
+			<Header title="Players" onOpenMenu={onOpenMenu} />
 			<FlatList style={{ flexGrow: 1 }} renderItem={renderPlayerName} data={players} />
 			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 				<Button onPress={addPlayer} title="Add Player" />
