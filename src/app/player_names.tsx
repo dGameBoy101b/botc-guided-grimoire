@@ -1,6 +1,6 @@
+import { Player, usePlayersReducer } from '@/reducers/players';
 import { useRouter } from 'expo-router';
 import { Button, FlatList, Text, TextInput, View } from 'react-native';
-import { Player, usePlayersReducer } from '../components/players';
 
 export default function PlayerNames() {
 	const router = useRouter();
