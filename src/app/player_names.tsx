@@ -24,10 +24,6 @@ export default function PlayerNames({ onOpenMenu }: { onOpenMenu: () => void }) 
 		}
 		function deletePlayer(index: number) {
 			return function () {
-				if (players.length <= 5) {
-					alert("Cannot delete: Must have at least 5 players");
-					return;
-				}
 				console.debug("Deleted player name %d: %o", index, players[index]);
 				setPlayers([...players.slice(0, index), ...players.slice(index + 1)]);
 			};
@@ -37,7 +33,7 @@ export default function PlayerNames({ onOpenMenu }: { onOpenMenu: () => void }) 
 			<View style={{ flexDirection: "row" }}>
 				<Text style={{ textAlignVertical: "center" }}>{index + 1}.</Text>
 				<TextInput style={{ flexGrow: 1 }} inputMode="text" value={item.name} onChangeText={setPlayerName(index)} />
-				<Button onPress={deletePlayer(index)} title='🗑' color="red" />
+				<Button onPress={deletePlayer(index)} title='🗑' color="red" disabled={players.length <= 5}/>
 			</View>
 		);
 	}
