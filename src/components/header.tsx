@@ -1,14 +1,13 @@
 import { Image, useImage } from "expo-image";
 import { useState } from "react";
 import { Button, Text, View } from "react-native";
+import { grimPurple } from "./colors";
 import ConfirmModal from "./confirm_modal";
 
 export default function Header({ options }: { options: { title?: string } }) {
 	const cccImage = useImage(require("./ccc-parchment.png"));
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [newGameOpen, setNewGameOpen] = useState(false);
-
-	const grimPurple = "#21102F";
 
 	return (
 		<View style={{ backgroundColor: grimPurple, flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 12, height: 60 }}>
