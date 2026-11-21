@@ -1,6 +1,7 @@
 import { Image, useImage } from "expo-image";
 import { useState } from "react";
-import { Button, Modal, Text, View } from "react-native";
+import { Button, Text, View } from "react-native";
+import ConfirmModal from "./confirm_modal";
 
 export default function Header({ options }: { options: { title?: string } }) {
 	const cccImage = useImage(require("./ccc-parchment.png"));
@@ -22,18 +23,7 @@ export default function Header({ options }: { options: { title?: string } }) {
 						<Button title="Change NPCs" disabled />
 					</View>
 				)}
-				<Modal visible={newGameOpen} transparent>
-					<View style={{ width:"100%", height:"100%", justifyContent:"space-around", alignItems:"center"}}>
-						<View style={{flexDirection: "column", backgroundColor: grimPurple, gap:20, padding:20}}>
-							<Text style={{ width:"100%", textAlign: "center", fontWeight: "bold", fontSize:18, color: "white" }}>Start New Game?</Text>
-							<Text style={{ width:"100%", textAlign: "center", color: "white" }}>This will wipe all progress.</Text>
-							<View style={{ width:"100%", flexDirection: "row", justifyContent: "space-evenly", gap:100 }}>
-								<Button title="Confirm" onPress={() => { console.info("New game confirmed"); setNewGameOpen(false); }} />
-								<Button title="Cancel" onPress={() => setNewGameOpen(false)} />
-							</View>
-						</View>
-					</View>
-				</Modal>
+				<ConfirmModal title="Start New Game?" message="This will wipe all progress." isOpen={newGameOpen} setOpen={setNewGameOpen} onConfirm={() => console.info("New game confirmed")} />
 			</View>
 			<Text style={{ color: "white", flexGrow: 1, textAlign: "center", fontSize: 24 }}>{options?.title}</Text>
 			<Image source={cccImage} contentFit="contain" style={{ height: 50, width: 120 }} />
