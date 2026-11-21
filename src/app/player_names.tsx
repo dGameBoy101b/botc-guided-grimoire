@@ -5,6 +5,7 @@ import { Player, usePlayersReducer } from '../components/players';
 export default function PlayerNames() {
 	const router = useRouter();
 	const [players, dispatch] = usePlayersReducer();
+	const canConfirm = players.every(value => value.name.trim());
 
 	function renderPlayerName({ item, index }: { item: Player, index: number }) {
 		return (
@@ -16,16 +17,12 @@ export default function PlayerNames() {
 		);
 	}
 
-	function submit() {
-		router.replace("./script");
-	}
-
 	return (<>
 		<View style={{ height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
 			<FlatList style={{ flexGrow: 1 }} renderItem={renderPlayerName} data={players} />
 			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 				<Button onPress={() => dispatch({ type: "add" })} title="Add Player" />
-				<Button onPress={submit} title="Confirm" />
+				<Button onPress={() => { dispatch({ type: "submit_names" }); router.replace("./load_script"); }} title="Confirm" disabled={!canConfirm} />
 			</View>
 		</View>
 	</>);
