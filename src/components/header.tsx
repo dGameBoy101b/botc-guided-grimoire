@@ -5,7 +5,7 @@ import { grimPurple } from "./colors";
 import ConfirmModal from "./confirm_modal";
 
 export default function Header({ options }: { options: { title?: string } }) {
-	const cccImage = useImage(require("./ccc-parchment.png"));
+	const cccImage = useImage("https://release.botc.app/resources/community/ccc-parchment.png");
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [newGameOpen, setNewGameOpen] = useState(false);
 
