@@ -7,7 +7,7 @@ export default function Header({ title, onOpenMenu }: { title: string, onOpenMen
 	console.debug("Loading ccc image: %o", image);
 
 	return <View style={{ width: "100%", padding: 10, height: 60, backgroundColor: "#21102F" }}>
-		<View style={{ height: 40, width: 60, position: "absolute", left: 10, flexDirection: "row" }}>
+		<View style={{ height: 40, width: 60, position: "absolute", left: 10, flexDirection: "row", alignItems:"center" }}>
 			<Button onPress={onOpenMenu} title="Menu" />
 		</View>
 		<Text style={{ width: "100%", height: "100%", color: "white", textAlign: "center", fontSize: 24 }}>{title}</Text>
