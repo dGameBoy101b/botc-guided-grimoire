@@ -30,40 +30,63 @@ export interface Character {
 	flavor: string;
 	image: string | string[];
 	firstNight: number;
-	firstNightReminder: string;
+	firstNightReminder?: string;
 	otherNight: number;
-	otherNightReminder: string;
-	reminders: string[];
-	remindersGlobal: string[];
+	otherNightReminder?: string;
+	reminders?: string[];
+	remindersGlobal?: string[];
 	setup: boolean;
-	jinxes: Jinx[];
+	jinxes?: Jinx[];
 }
 
 export interface MetaCharacter {
 	id: "_meta";
-	author: string;
 	name: string;
-	almanac: string;
+	author?: string;
+	logo?: string;
+	hideTitle: boolean;
+	background?: string;
+	almanac?: string;
+	bootlegger?: string[];
 	firstNight: string[];
 	otherNight: string[];
-	bootlegger: string[];
+}
+
+export interface NightOrder {
+	firstNight: string[];
+	otherNight: string[];
+}
+
+export interface OfficialData {
+	characters: Character[];
+	nightOrder: NightOrder;
 }
 
 export interface Script {
-	error: Error | null;
+	error?: Error;
+	official?: OfficialData
 	characters: Array<MetaCharacter | Character>;
 }
 
-const initialScript: Script = { error: null, characters: [] };
+const initialScript: Script = {
+	characters: [],
+};
 
 type ScriptAction = { type: "clear_error" }
+	| { type: "load_official", data: OfficialData }
 	| { type: "load_script", edition: OfficialEdition }
 	| { type: "load_script", edition: Edition.Custom, file: string };
 
-function scriptReducer(script: Script, action: ScriptAction) {
+function scriptReducer(script: Script, action: ScriptAction): Script {
 	switch (action.type) {
 		case "clear_error":
-			return { ...script, error: null };
+			return { ...script, error: undefined };
+		case "load_official":
+			console.log("Loaded official data: %o", action.data);
+			return {
+				...script,
+				official: action.data
+			}
 		case "load_script":
 			switch (action.edition) {
 				case Edition.TroubleBrewing:

@@ -1,5 +1,6 @@
 import AlertModal from "@/components/alert_modal";
 import SelectableImage from "@/components/selectable_image";
+import { useOfficialDataEffect } from "@/reducers/official_data";
 import { Edition, useScriptReducer } from "@/reducers/script";
 import { DocumentPickerAsset, getDocumentAsync } from 'expo-document-picker';
 import { Redirect } from "expo-router";
@@ -12,6 +13,8 @@ export default function Script() {
 	const buttonWidth = 150;
 	const buttonHeight = 150;
 	const [script, dispatch] = useScriptReducer();
+
+	useOfficialDataEffect(script.official, (value) => dispatch({ type: "load_official", data: value }));
 
 	function onLoadCustom() {
 		setEdition(Edition.Custom);
@@ -39,9 +42,10 @@ export default function Script() {
 			</View>
 			<View style={{ flexDirection: "row", justifyContent: "space-between", width: "100%" }}>
 				<Button title="Load Custom" onPress={onLoadCustom} />
-				<Button title="Import" disabled={edition == Edition.Custom && !file} onPress={() => dispatch({ type: "load_script", edition: edition, file: file?.uri || "" })} />
-				<AlertModal title="Script Import Error" message={script.error?.message || ""} isOpen={script.error != null} onConfirm={() => dispatch({ type: "clear_error" })} />
-				{script.error == null && script.characters.length > 1 && <Redirect href="./select_characters" />}
+				{!script.official && (<Text>Loading official data...</Text>)}
+				<Button title="Import" disabled={!script.official || (edition == Edition.Custom && !file)} onPress={() => dispatch({ type: "load_script", edition: edition, file: file?.uri || "" })} />
+				<AlertModal title="Script Import Error" message={script.error?.message || ""} isOpen={script.error != undefined} onConfirm={() => dispatch({ type: "clear_error" })} />
+				{script.error == undefined && script.characters.length > 1 && <Redirect href="./select_characters" />}
 			</View>
 		</View>
 	);
