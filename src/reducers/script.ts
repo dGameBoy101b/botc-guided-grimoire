@@ -92,9 +92,9 @@ function scriptReducer(script: Script, action: ScriptAction): Script {
 				case Edition.TroubleBrewing:
 				case Edition.BadMoonRising:
 				case Edition.SectsAndViolets:
-					return resolveScript(loadOfficialScript(action.edition));
+					return loadOfficialScript(action.edition, script);
 				case Edition.Custom:
-					return resolveScript(loadCustomScript(action.file));
+					return loadCustomScript(action.file, script);
 			}
 	}
 }
@@ -103,62 +103,98 @@ export function useScriptReducer() {
 	return useReducer(scriptReducer, initialScript);
 }
 
-function loadOfficialScript(edition: OfficialEdition): UnresolvedScript {
+function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
+	if (!script.official) {
+		throw new Error("Official characters not loaded yet");
+	}
 	console.debug("Loading official script: %s", edition);
-	let meta: MetaCharacter = { id: "_meta", author: "Steven Medway", bootlegger: [] };
+
+	let result: Script = {
+		...script,
+		characters: script.official.characters.filter(value => value.edition == edition)
+	};
+
+	function filterNightOrder(night_order: string[]) {
+		return night_order.filter(order => result.characters.some(character => character.id == order));
+	}
+	let meta: MetaCharacter = {
+		id: "_meta",
+		author: "Steven Medway",
+		bootlegger: [],
+		firstNight: filterNightOrder(script.official.nightOrder.firstNight),
+		otherNight: filterNightOrder(script.official.nightOrder.otherNight),
+		hideTitle: false,
+	};
 	switch (edition) {
 		case Edition.TroubleBrewing:
 			meta.name = "Trouble Brewing";
+			meta.almanac = "https://wiki.bloodontheclocktower.com/Trouble_Brewing";
+			meta.logo = "https://release.botc.app/resources/editions/tb/logo.webp";
 			break;
 		case Edition.BadMoonRising:
 			meta.name = "Bad Moon Rising";
+			meta.almanac = "https://wiki.bloodontheclocktower.com/Bad_Moon_Rising";
+			meta.logo = "https://release.botc.app/resources/editions/bmr/logo.webp";
 			break;
 		case Edition.SectsAndViolets:
 			meta.name = "Sects & Violets";
+			meta.almanac = "https://wiki.bloodontheclocktower.com/Sects_%26_Violets";
+			meta.logo = "https://release.botc.app/resources/editions/snv/logo.webp";
 			break;
 	}
+	result.characters.splice(0, 0, meta);
 
-	let script: UnresolvedScript = { error: new Error("Official script loading not implemented yet"), characters: [meta] };
-	return script;
+	console.log("Loaded official script %s: %o", edition, result);
+	return result;
 }
 
-function loadCustomScript(file: string): UnresolvedScript {
-	console.debug("Loading custom script: %s", file);
-	return { error: new Error("Custom script loading not implemented yet"), characters: [] };
-}
+function loadCustomScript(file: string, script: Script): Script {
+	console.debug("Loading custom script from file: %s", file);
+	type UnresolvedScript = Array<MetaCharacter | Character | string>;
 
-interface UnresolvedScript {
-	error: Error | null,
-	characters: Array<MetaCharacter | Character | string>;
-}
+	const custom_script: UnresolvedScript = [];
 
-function resolveScript(script: UnresolvedScript): Script {
-	if (script.error) {
-		return script as Script;
-	}
-
-	let result: Script = { error: null, characters: [] };
-
-	for (const item of script.characters) {
+	let result: Script = {
+		...script,
+		characters: [],
+		error: new Error("Custom script loading not implemented yet"),
+	};
+	for (const item of custom_script) {
 		switch (typeof (item)) {
 			case "object":
 				{
 					if (!("id" in item)) {
-						result.error = Error("Objects in a script must have an id");
-						return result;
+						return {
+							...result,
+							error: Error("Objects in a script must have an id"),
+						};
 					}
 					result.characters.push(item.id == "_meta" ? item as MetaCharacter : item as Character);
 					break;
 				}
 			case "string":
 				{
-					result.error = new Error("Official character resolution not implemented yet");
-					return result;
+					if (!script.official) {
+						throw new Error("Official characters not loaded yet");
+					}
+					const character = script.official.characters.find(character => character.id == item);
+					if (!character) {
+						return {
+							...result,
+							error: new Error("Official character not found: " + item),
+						}
+					}
+					result.characters.push(character);
+					break;
 				}
 			default:
-				result.error = new Error("Invalid type imported in script: " + typeof (item));
-				return result;
+				return {
+					...result,
+					error: new Error("Invalid type imported in script: " + typeof (item))
+				};
 		}
 	};
+
+	console.debug("Loaded custom script: %o", result);
 	return result;
 }
