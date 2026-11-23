@@ -3,23 +3,40 @@ import SelectableImage from "@/components/selectable_image";
 import { useOfficialDataEffect } from "@/reducers/official_data";
 import { Edition, useScriptReducer } from "@/reducers/script";
 import { DocumentPickerAsset, getDocumentAsync } from 'expo-document-picker';
+import { File } from "expo-file-system";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { Button, Text, View } from "react-native";
+import { Button, Platform, Text, View } from "react-native";
 
 export default function Script() {
 	const [edition, setEdition] = useState(Edition.TroubleBrewing);
 	const [file, setFile] = useState<DocumentPickerAsset | null>(null);
+	const [fileContent, setFileContent] = useState("");
+	const [script, dispatch] = useScriptReducer();
 	const buttonWidth = 150;
 	const buttonHeight = 150;
-	const [script, dispatch] = useScriptReducer();
+	const disableImport = !script.official || (edition == Edition.Custom && !(file && fileContent));
 
 	useOfficialDataEffect(script.official, (value) => dispatch({ type: "load_official", data: value }));
 
 	function onLoadCustom() {
 		setEdition(Edition.Custom);
 		const promise = getDocumentAsync({ type: "application/json" });
-		promise.then((result) => { if (!result.canceled) { setFile(result.assets[0]); } });
+		promise.then((result) => {
+			if (result.canceled) {
+				return;
+			}
+			const asset = result.assets[0];
+			setFile(asset);
+			setFileContent("");
+			switch (Platform.OS) {
+				case "web":
+					asset.file.text().then(setFileContent);
+					break;
+				default:
+					new File(asset.uri).text().then(setFileContent);
+			}
+		});
 	}
 	return (
 		<View style={{ height: "100%", flexDirection: "column", justifyContent: "space-between" }}>
@@ -42,8 +59,11 @@ export default function Script() {
 			</View>
 			<View style={{ flexDirection: "row", justifyContent: "space-between", width: "100%" }}>
 				<Button title="Load Custom" onPress={onLoadCustom} />
-				{!script.official && (<Text>Loading official data...</Text>)}
-				<Button title="Import" disabled={!script.official || (edition == Edition.Custom && !file)} onPress={() => dispatch({ type: "load_script", edition: edition, file: file?.uri || "" })} />
+				<View style={{ flexGrow: 1, flexDirection: "column" }}>
+					{!script.official && (<Text>Loading official data...</Text>)}
+					{file && !fileContent && (<Text>Reading custom file...</Text>)}
+				</View>
+				<Button title="Import" disabled={disableImport} onPress={() => dispatch({ type: "load_script", edition: edition, filename: file?.uri || "", content: fileContent })} />
 				<AlertModal title="Script Import Error" message={script.error?.message || ""} isOpen={script.error != undefined} onConfirm={() => dispatch({ type: "clear_error" })} />
 				{script.error == undefined && script.characters.length > 1 && <Redirect href="./select_characters" />}
 			</View>

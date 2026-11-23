@@ -75,7 +75,7 @@ const initialScript: Script = {
 type ScriptAction = { type: "clear_error" }
 	| { type: "load_official", data: OfficialData }
 	| { type: "load_script", edition: OfficialEdition }
-	| { type: "load_script", edition: Edition.Custom, file: string };
+	| { type: "load_script", edition: Edition.Custom, filename: string, content: string };
 
 function scriptReducer(script: Script, action: ScriptAction): Script {
 	switch (action.type) {
@@ -94,7 +94,7 @@ function scriptReducer(script: Script, action: ScriptAction): Script {
 				case Edition.SectsAndViolets:
 					return loadOfficialScript(action.edition, script);
 				case Edition.Custom:
-					return loadCustomScript(action.file, script);
+					return loadCustomScript(action.filename, action.content, script);
 			}
 	}
 }
@@ -148,16 +148,14 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 	return result;
 }
 
-function loadCustomScript(file: string, script: Script): Script {
-	console.debug("Loading custom script from file: %s", file);
+function loadCustomScript(filename: string, content: string, script: Script): Script {
+	console.debug("Loading custom script from file: %o", filename);
 	type UnresolvedScript = Array<MetaCharacter | Character | string>;
-
-	const custom_script: UnresolvedScript = [];
+	const custom_script: UnresolvedScript = JSON.parse(content);
 
 	let result: Script = {
 		...script,
 		characters: [],
-		error: new Error("Custom script loading not implemented yet"),
 	};
 	for (const item of custom_script) {
 		switch (typeof (item)) {
@@ -169,6 +167,7 @@ function loadCustomScript(file: string, script: Script): Script {
 							error: Error("Objects in a script must have an id"),
 						};
 					}
+					//todo: parse custom character
 					result.characters.push(item.id == "_meta" ? item as MetaCharacter : item as Character);
 					break;
 				}
