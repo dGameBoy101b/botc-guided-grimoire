@@ -114,35 +114,47 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 		characters: script.official.characters.filter(value => value.edition == edition)
 	};
 
+	function createMetaCharacter(official: OfficialData): MetaCharacter {
 	function filterNightOrder(night_order: string[]) {
 		return night_order.filter(order => result.characters.some(character => character.id == order));
 	}
-	let meta: MetaCharacter = {
-		id: "_meta",
+
+		const common = {
 		author: "Steven Medway",
 		bootlegger: [],
-		firstNight: filterNightOrder(script.official.nightOrder.firstNight),
-		otherNight: filterNightOrder(script.official.nightOrder.otherNight),
+			firstNight: filterNightOrder(official.nightOrder.firstNight),
+			otherNight: filterNightOrder(official.nightOrder.otherNight),
 		hideTitle: false,
 	};
+
 	switch (edition) {
 		case Edition.TroubleBrewing:
-			meta.name = "Trouble Brewing";
-			meta.almanac = "https://wiki.bloodontheclocktower.com/Trouble_Brewing";
-			meta.logo = "https://release.botc.app/resources/editions/tb/logo.webp";
-			break;
+				return {
+					...common,
+					id: "_meta",
+					name: "Trouble Brewing",
+					almanac: "https://wiki.bloodontheclocktower.com/Trouble_Brewing",
+					logo: "https://release.botc.app/resources/editions/tb/logo.webp",
+				}
 		case Edition.BadMoonRising:
-			meta.name = "Bad Moon Rising";
-			meta.almanac = "https://wiki.bloodontheclocktower.com/Bad_Moon_Rising";
-			meta.logo = "https://release.botc.app/resources/editions/bmr/logo.webp";
-			break;
+				return {
+					...common,
+					id: "_meta",
+					name: "Bad Moon Rising",
+					almanac: "https://wiki.bloodontheclocktower.com/Bad_Moon_Rising",
+					logo: "https://release.botc.app/resources/editions/bmr/logo.webp",
+				}
 		case Edition.SectsAndViolets:
-			meta.name = "Sects & Violets";
-			meta.almanac = "https://wiki.bloodontheclocktower.com/Sects_%26_Violets";
-			meta.logo = "https://release.botc.app/resources/editions/snv/logo.webp";
-			break;
+				return {
+					...common,
+					id: "_meta",
+					name: "Sects & Violets",
+					almanac: "https://wiki.bloodontheclocktower.com/Sects_%26_Violets",
+					logo: "https://release.botc.app/resources/editions/snv/logo.webp",
+				}
+		}
 	}
-	result.characters.splice(0, 0, meta);
+	result.characters.splice(0, 0, createMetaCharacter(script.official));
 
 	console.log("Loaded official script %s: %o", edition, result);
 	return result;

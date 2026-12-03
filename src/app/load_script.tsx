@@ -29,11 +29,9 @@ export default function Script() {
 			const asset = result.assets[0];
 			setFile(asset);
 			setFileContent("");
-			switch (Platform.OS) {
-				case "web":
+			if (asset.file) {
 					asset.file.text().then(setFileContent);
-					break;
-				default:
+			} else {
 					new File(asset.uri).text().then(setFileContent);
 			}
 		});
