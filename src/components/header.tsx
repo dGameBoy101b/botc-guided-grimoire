@@ -1,4 +1,5 @@
 import { Image, useImage } from "expo-image";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Button, Text, View } from "react-native";
 import { grimPurple } from "./colors";
@@ -8,6 +9,12 @@ export default function Header({ options }: { options: { title?: string } }) {
 	const cccImage = useImage("https://release.botc.app/resources/community/ccc-parchment.png");
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [newGameOpen, setNewGameOpen] = useState(false);
+	const router = useRouter();
+
+	function newGame() {
+		console.info("Started new game");
+		router.replace("/player_names");
+	}
 
 	return (
 		<View style={{ backgroundColor: grimPurple, flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 12, height: 60 }}>
@@ -22,7 +29,7 @@ export default function Header({ options }: { options: { title?: string } }) {
 						<Button title="Change NPCs" disabled />
 					</View>
 				)}
-				<ConfirmModal title="Start New Game?" message="This will wipe all progress." isOpen={newGameOpen} setOpen={setNewGameOpen} onConfirm={() => console.info("New game confirmed")} />
+				<ConfirmModal title="Start New Game?" message="This will wipe all progress." isOpen={newGameOpen} setOpen={setNewGameOpen} onConfirm={newGame} />
 			</View>
 			<Text style={{ color: "white", flexGrow: 1, textAlign: "center", fontSize: 24 }}>{options?.title}</Text>
 			<Image source={cccImage} contentFit="contain" style={{ height: 50, width: 120 }} />

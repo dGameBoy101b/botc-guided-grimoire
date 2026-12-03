@@ -1,4 +1,3 @@
-import { useReducer } from 'react';
 import { v7 as uuid } from 'uuid';
 
 export interface Reminder {
@@ -15,36 +14,41 @@ export class Player {
 	isEvil: boolean = false;
 	isDead: boolean = false;
 	reminders: Reminder[] = [];
+
+	constructor(oldPlayer?: Player) {
+		if (oldPlayer) {
+			this.name = oldPlayer.name;
+		}
+	}
 }
 
-export function usePlayersReducer() {
-	return useReducer(playersReducer, initialPlayers);
-}
+export const initialPlayers = [new Player(), new Player(), new Player(), new Player(), new Player()];
 
-const initialPlayers = [new Player(), new Player(), new Player(), new Player(), new Player()];
-
-type PlayersAction = { type: "add" }
-	| { type: "remove", id: string }
-	| { type: "rename", id: string, name: string }
+export type PlayersAction = { type: "new_game" }
+	| { type: "add_player" }
+	| { type: "remove_player", id: string }
+	| { type: "rename_player", id: string, name: string }
 	| { type: "submit_names" };
 
-function playersReducer(players: Player[], action: PlayersAction): Player[] {
+export function playersReducer(players: Player[], action: PlayersAction): Player[] {
 	switch (action.type) {
-		case "add":
+		case "new_game":
+			return players.map(value => new Player(value));
+		case "add_player":
 			console.debug("Added player");
 			return [...players, new Player()];
 
-		case "remove":
+		case "remove_player":
 			console.debug("Removed player: %s", action.id);
 			return players.filter((value) => value.id != action.id);
 
-		case "rename":
+		case "rename_player":
 			console.debug("Renamed player %s: %s", action.id, action.name);
 			return players.map((value) => value.id == action.id ? { ...value, name: action.name } : value);
 
 		case "submit_names":
 			console.debug("Sanitised player names");
-			return players.map((value) => {return {...value, name: value.name.trim()}});
+			return players.map((value) => { return { ...value, name: value.name.trim() } });
 
 	}
 }

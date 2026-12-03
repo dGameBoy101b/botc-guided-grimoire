@@ -1,4 +1,3 @@
-import { useReducer } from "react";
 
 export enum Team {
 	Townsfolk = "townsfolk",
@@ -68,17 +67,20 @@ export interface Script {
 	characters: Array<MetaCharacter | Character>;
 }
 
-const initialScript: Script = {
+export const initialScript: Script = {
 	characters: [],
 };
 
-type ScriptAction = { type: "clear_error" }
+export type ScriptAction = { type: "new_game" }
+	| { type: "clear_error" }
 	| { type: "load_official", data: OfficialData }
 	| { type: "load_script", edition: OfficialEdition }
 	| { type: "load_script", edition: Edition.Custom, filename: string, content: string };
 
-function scriptReducer(script: Script, action: ScriptAction): Script {
+export function scriptReducer(script: Script, action: ScriptAction): Script {
 	switch (action.type) {
+		case "new_game":
+			return { characters: [], official: script.official };
 		case "clear_error":
 			return { ...script, error: undefined };
 		case "load_official":
@@ -99,10 +101,6 @@ function scriptReducer(script: Script, action: ScriptAction): Script {
 	}
 }
 
-export function useScriptReducer() {
-	return useReducer(scriptReducer, initialScript);
-}
-
 function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 	if (!script.official) {
 		throw new Error("Official characters not loaded yet");
@@ -115,20 +113,20 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 	};
 
 	function createMetaCharacter(official: OfficialData): MetaCharacter {
-	function filterNightOrder(night_order: string[]) {
-		return night_order.filter(order => result.characters.some(character => character.id == order));
-	}
+		function filterNightOrder(night_order: string[]) {
+			return night_order.filter(order => result.characters.some(character => character.id == order));
+		}
 
 		const common = {
-		author: "Steven Medway",
-		bootlegger: [],
+			author: "Steven Medway",
+			bootlegger: [],
 			firstNight: filterNightOrder(official.nightOrder.firstNight),
 			otherNight: filterNightOrder(official.nightOrder.otherNight),
-		hideTitle: false,
-	};
+			hideTitle: false,
+		};
 
-	switch (edition) {
-		case Edition.TroubleBrewing:
+		switch (edition) {
+			case Edition.TroubleBrewing:
 				return {
 					...common,
 					id: "_meta",
@@ -136,7 +134,7 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 					almanac: "https://wiki.bloodontheclocktower.com/Trouble_Brewing",
 					logo: "https://release.botc.app/resources/editions/tb/logo.webp",
 				}
-		case Edition.BadMoonRising:
+			case Edition.BadMoonRising:
 				return {
 					...common,
 					id: "_meta",
@@ -144,7 +142,7 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 					almanac: "https://wiki.bloodontheclocktower.com/Bad_Moon_Rising",
 					logo: "https://release.botc.app/resources/editions/bmr/logo.webp",
 				}
-		case Edition.SectsAndViolets:
+			case Edition.SectsAndViolets:
 				return {
 					...common,
 					id: "_meta",

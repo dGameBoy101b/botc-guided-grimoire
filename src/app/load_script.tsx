@@ -1,18 +1,20 @@
 import AlertModal from "@/components/alert_modal";
+import { useGameState, useGameStateDispatch } from "@/components/game_state_provider";
 import SelectableImage from "@/components/selectable_image";
 import { useOfficialDataEffect } from "@/reducers/official_data";
-import { Edition, useScriptReducer } from "@/reducers/script";
+import { Edition } from "@/reducers/script";
 import { DocumentPickerAsset, getDocumentAsync } from 'expo-document-picker';
 import { File } from "expo-file-system";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { Button, Platform, Text, View } from "react-native";
+import { Button, Text, View } from "react-native";
 
 export default function Script() {
 	const [edition, setEdition] = useState(Edition.TroubleBrewing);
 	const [file, setFile] = useState<DocumentPickerAsset | null>(null);
 	const [fileContent, setFileContent] = useState("");
-	const [script, dispatch] = useScriptReducer();
+	const script = useGameState().script;
+	const dispatch = useGameStateDispatch();
 	const buttonWidth = 150;
 	const buttonHeight = 150;
 	const disableImport = !script.official || (edition == Edition.Custom && !(file && fileContent));
@@ -30,9 +32,9 @@ export default function Script() {
 			setFile(asset);
 			setFileContent("");
 			if (asset.file) {
-					asset.file.text().then(setFileContent);
+				asset.file.text().then(setFileContent);
 			} else {
-					new File(asset.uri).text().then(setFileContent);
+				new File(asset.uri).text().then(setFileContent);
 			}
 		});
 	}
