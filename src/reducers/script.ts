@@ -4,6 +4,9 @@ export enum Team {
 	Outsider = "outsider",
 	Minion = "minion",
 	Demon = "demon",
+	Traveller = "traveller",
+	Fabled = "fabled",
+	Loric = "loric",
 }
 
 export enum Edition {
