@@ -8,10 +8,11 @@ export default function RootLayout() {
   return (
     <SafeAreaView style={{ height: "100%", backgroundColor: parchmentYellow }}>
       <GameStateProvider>
-      <Stack screenOptions={{ header: (props) => <Header {...props} /> }}>
-        <Stack.Screen name="player_names" options={{ title: "Players" }} />
-        <Stack.Screen name="load_script" options={{ title: "Script" }} />
-      </Stack>
+        <Stack screenOptions={{ header: (props) => <Header {...props} /> }}>
+          <Stack.Screen name="player_names" options={{ title: "Players" }} />
+          <Stack.Screen name="load_script" options={{ title: "Script" }} />
+          <Stack.Screen name="select_characters" options={{ title: "Characters" }} />
+        </Stack>
       </GameStateProvider>
     </SafeAreaView>
   );
