@@ -83,7 +83,9 @@ export type ScriptAction = { type: "new_game" }
 export function scriptReducer(script: Script, action: ScriptAction): Script {
 	switch (action.type) {
 		case "new_game":
-			return { characters: [], official: script.official };
+			const result = { characters: [], official: script.official };
+			console.debug("Clearing script: %o", result);
+			return result;
 		case "clear_error":
 			return { ...script, error: undefined };
 		case "load_official":

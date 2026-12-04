@@ -4,15 +4,17 @@ import { useState } from "react";
 import { Button, Text, View } from "react-native";
 import { grimPurple } from "./colors";
 import ConfirmModal from "./confirm_modal";
+import { useGameStateDispatch } from "./game_state_provider";
 
 export default function Header({ options }: { options: { title?: string } }) {
 	const cccImage = useImage("https://release.botc.app/resources/community/ccc-parchment.png");
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [newGameOpen, setNewGameOpen] = useState(false);
 	const router = useRouter();
+	const dispatch = useGameStateDispatch();
 
 	function newGame() {
-		console.info("Started new game");
+		dispatch({ type: "new_game" });
 		router.replace("/player_names");
 	}
 

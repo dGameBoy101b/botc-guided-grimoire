@@ -13,6 +13,7 @@ export type GameAction = { type: "new_game" } | PlayersAction | ScriptAction;
 export function gameStateReducer(game_state: GameState, action: GameAction): GameState {
 	switch (action.type) {
 		case "new_game":
+			console.info("Started new game");
 			return {
 				players: playersReducer(game_state.players, action),
 				script: scriptReducer(game_state.script, action),

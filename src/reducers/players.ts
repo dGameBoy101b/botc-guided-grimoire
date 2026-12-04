@@ -33,7 +33,9 @@ export type PlayersAction = { type: "new_game" }
 export function playersReducer(players: Player[], action: PlayersAction): Player[] {
 	switch (action.type) {
 		case "new_game":
-			return players.map(value => new Player(value));
+			const result = players.map(value => new Player(value));
+			console.debug("Reset players: %o", result);
+			return result;
 		case "add_player":
 			if (players.length == 15) {
 				console.warn("Failed to add player: Already at maximum 15!");
