@@ -1,13 +1,16 @@
 import { useReducer } from "react";
+import { BagTarget, calcTargets } from "./bag_composition";
 import { Character, Script, Team } from "./script";
 
 export type SetupPlayerTeam = Team.Townsfolk | Team.Outsider | Team.Minion | Team.Demon;
+export const setupPlayerTeams = new Set([Team.Townsfolk, Team.Outsider, Team.Minion, Team.Demon]);
 const npcTeams = [Team.Fabled, Team.Loric];
 
 export class Bag {
 	script: Script;
 	playerCount: number;
 	characters: { [id: string]: number } = {};
+	targets: BagTarget[];
 
 	constructor(script: Script, playerCount: number) {
 		this.script = script;
@@ -19,75 +22,68 @@ export class Bag {
 			character = character as Character;
 			this.characters[character.id] = npcTeams.includes(character.team) ? 1 : 0;
 		}
+		console.debug("Calculating initial targets");
+		this.targets = calcTargets(this);
 	}
+}
+
+export function filterTeam(script: Script, team: Team | Iterable<Team>): Character[] {
+	const teams = new Set(typeof team == "string" ? [team] : team);
+	return script.characters.filter(character => { return character.id != "_meta" && teams.has((character as Character).team) }) as Character[];
 }
 
 export function countBag(bag: Bag, team?: SetupPlayerTeam): number {
-	const matching_characters = bag.script.characters.filter(character => { return character.id != "_meta" && (!team || (character as Character).team == team) });
+	const matching_characters = filterTeam(bag.script, team || setupPlayerTeams);
 	return matching_characters.reduce((total, character) => total + bag.characters[character.id], 0);
 }
 
-export function targetBag(bag: Bag, team?: SetupPlayerTeam): number {
-	function baseBagTarget(bag: Bag, team?: SetupPlayerTeam): number {
-		if (!team) {
-			return bag.playerCount;
+export function isBagValid(bag: Bag, target?: BagTarget, team?: SetupPlayerTeam): boolean {
+	if (target) {
+		if (team) {
+			return target[team].doesPass(countBag(bag, team));
 		}
-		switch (team) {
-			case Team.Demon:
-				return 1;
-			case Team.Minion:
-				return Math.min(3, bag.playerCount > 6 ? Math.floor((bag.playerCount - 4) / 3) : 1);
-			case Team.Outsider:
-				return bag.playerCount > 6 ? (bag.playerCount - 7) % 3 : bag.playerCount - 5;
-			case Team.Townsfolk:
-				return Math.min(9, Math.floor((bag.playerCount - 4) / 3) * 2 + 3);
-		}
+		return target.doesPass({
+			townsfolk: countBag(bag, Team.Townsfolk),
+			outsider: countBag(bag, Team.Outsider),
+			minion: countBag(bag, Team.Minion),
+			demon: countBag(bag, Team.Demon)
+		});
 	}
-	//todo: adjust for selected characters (eg. Drunk:t+1, Baron:t-2&o+2)
-	return baseBagTarget(bag, team);
+	return bag.targets.some(target => isBagValid(bag, target, team));
 }
 
-export function isBagValid(bag: Bag, team?: SetupPlayerTeam): boolean {
-	if (team) {
-		return countBag(bag, team) == targetBag(bag, team);
-	}
-	return countBag(bag) == targetBag(bag)
-		&& isBagValid(bag, Team.Townsfolk)
-		&& isBagValid(bag, Team.Outsider)
-		&& isBagValid(bag, Team.Minion)
-		&& isBagValid(bag, Team.Demon);
-}
-
-export type BagAction =
-	{ type: "add", characterId: string }
+export type BagAction = { type: "add", characterId: string }
 	| { type: "remove", characterId: string };
 
 export function bagReducer(bag: Bag, action: BagAction): Bag {
-	console.debug("Updated bag: %o", bag);
 	switch (action.type) {
 		case "add":
 			{
 				const count = bag.characters[action.characterId] + 1;
-				console.debug("Added character to bag: %s %d", action.characterId, count);
-				return {
+				console.debug("Added %s to bag: %d", action.characterId, count);
+				let result = {
 					...bag,
 					characters: {
 						...bag.characters,
 						[action.characterId]: count,
 					}
 				};
+				result.targets = calcTargets(result);
+				return result;
 			}
 		case "remove":
 			{
 				const count = Math.max(bag.characters[action.characterId] - 1, 0);
-				console.debug("Removed character from bag: %s %d", action.characterId, count);
-				return {
+				console.debug("Removed %s from bag: %d", action.characterId, count);
+				let result = {
 					...bag,
 					characters: {
 						...bag.characters,
 						[action.characterId]: count
 					}
 				};
+				result.targets = calcTargets(result);
+				return result;
 			}
 	}
 }

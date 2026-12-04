@@ -1,16 +1,17 @@
 import { useGameState } from "@/components/game_state_provider";
 import SelectableImage from "@/components/selectable_image";
-import { countBag, isBagValid, SetupPlayerTeam, targetBag, useBag } from "@/reducers/character_bag";
+import { countBag, filterTeam, isBagValid, SetupPlayerTeam, useBag } from "@/reducers/character_bag";
 import { Character, Team } from "@/reducers/script";
 import { useState } from "react";
 import { Button, FlatList, Text, View } from "react-native";
+import { v7 as uuid } from "uuid";
 
 export default function SelectCharacters() {
 	const game_state = useGameState();
 	const [bag, dispatchBag] = useBag(game_state.script, game_state.players.length);
 	const [team, setTeam] = useState<SetupPlayerTeam>(Team.Townsfolk);
 
-	const selectable_characters: Character[] = game_state.script.characters.filter((value) => value.id != "_meta" && (value as Character).team == team).map(value => value as Character);
+	const selectable_characters: Character[] = filterTeam(game_state.script, team);
 	console.debug("Selectable characters: %o", selectable_characters);
 	function renderList({ item }: { item: Character }) {
 		const selected = bag.characters[item.id] > 0;
@@ -26,11 +27,21 @@ export default function SelectCharacters() {
 	}
 
 	function renderTabButton(value?: SetupPlayerTeam) {
+		const count = countBag(bag, value);
+		const targets = bag.targets.map(target => target[value || "total"]);
+		console.debug("Rendering targets: %d/%o", count, targets);
 		return (
-			<View>
+			<View style={{ flexDirection: "column" }}>
 				{value ? <Button title={value} onPress={() => { setTeam(value); console.debug("Opened tab: %s", value) }} disabled={team == value} />
 					: <Text style={{ fontWeight: "bold", textAlign: "center", padding: 8 }}>TOTAL</Text>}
-				<Text style={{ fontSize: 18, textAlign: "center", color: isBagValid(bag, value) ? "black" : "red" }}>{countBag(bag, value)}/{targetBag(bag, value)}</Text>
+				<View style={{ flexDirection: "row", justifyContent: "center" }}>
+					<View style={{ flexDirection: "column", justifyContent: "center" }}>
+						<Text style={{ fontSize: 18, textAlign: "right", color: isBagValid(bag, undefined, value) ? "black" : "red" }}>{count} / </Text>
+					</View>
+					<View style={{ flexDirection: "column" }}>
+						{targets.map(target => <Text key={uuid()} style={{ fontSize: 18, textAlign: "left", color: target.doesPass(count) ? "black" : "red" }}>{target.toString()}</Text>)}
+					</View>
+				</View>
 			</View>);
 	}
 

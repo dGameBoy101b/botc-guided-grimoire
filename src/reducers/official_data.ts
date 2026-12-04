@@ -1,5 +1,6 @@
 import { fetch } from "expo/fetch";
 import { Dispatch, useEffect } from 'react';
+import { CharacterMod } from "./bag_composition";
 import { Character, Jinx, NightOrder, OfficialData, OfficialEdition, Team } from "./script";
 
 export function useOfficialDataEffect(data: OfficialData | undefined, dispatch: Dispatch<OfficialData>) {
@@ -66,3 +67,23 @@ export type ImageAlignment = "g" | "e";
 export function officialImageUri(edition: ImageEdition, id: string, alignment?: ImageAlignment) {
 	return `https://release.botc.app/resources/characters/${edition}/${id}${alignment ? "_" + alignment : ""}.webp`;
 }
+
+export const officialModifications = {
+	drunk: new CharacterMod("t+1&x+1"),
+	baron: new CharacterMod("t-2&o+2"),
+	lunatic: new CharacterMod("|d+1&x+1"),
+	godfather: new CharacterMod("t+1&o-1|t-1&o+1"),
+	fanggu: new CharacterMod("t-1&o+1"),
+	vigormortis: new CharacterMod("t+1&o-1"),
+	balloonist: new CharacterMod("|t-1&o+1"),
+	hermit: new CharacterMod("*|t+1&o-1"),
+	xaan: new CharacterMod("t?&o?"),
+	marionette: new CharacterMod("t+1&x+1"),
+	summoner: new CharacterMod("d=0&t+1"),
+	lilmonsta: new CharacterMod("m+1&x+1"),
+	kazali: new CharacterMod("m=0&t?&o?"),
+	sentinel: new CharacterMod("|t+1&o-1|t-1&o+1"),
+	lordoftyphon: new CharacterMod("t?&o?&m+1"),
+	legion: new CharacterMod("t?&o?&m=0&d?"),
+	atheist: new CharacterMod("t?&o?&m=0&d=0"),
+};
