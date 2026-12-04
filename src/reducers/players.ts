@@ -35,10 +35,18 @@ export function playersReducer(players: Player[], action: PlayersAction): Player
 		case "new_game":
 			return players.map(value => new Player(value));
 		case "add_player":
+			if (players.length == 15) {
+				console.warn("Failed to add player: Already at maximum 15!");
+				return players;
+			}
 			console.debug("Added player");
 			return [...players, new Player()];
 
 		case "remove_player":
+			if (players.length == 5) {
+				console.warn("Failed to remove player: Already at minimum 5!");
+				return players;
+			}
 			console.debug("Removed player: %s", action.id);
 			return players.filter((value) => value.id != action.id);
 
