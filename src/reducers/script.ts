@@ -23,6 +23,61 @@ export interface Jinx {
 	reason: string;
 }
 
+export enum SpecialType {
+	Selection = "selection",
+	Ability = "ability",
+	Signal = "signal",
+	Vote = "vote",
+	Reveal = "reveal",
+	Player = "player",
+	Reminder = "reminder",
+}
+
+export enum SpecialName {
+	Grimoire = "grimoire",
+	Pointing = "pointing",
+	GhostVotes = "ghost-votes",
+	DistributeRoles = "distribute-roles",
+	BagDisabled = "bag-disabled",
+	BagDuplicate = "bag-duplicate",
+	EvilDuplicate = "evil-duplicate",
+	GoodDuplicate = "good-duplicate",
+	Multiplier = "multiplier",
+	Hidden = "hidden",
+	ReplaceCharacter = "replace-character",
+	Player = "player",
+	Card = "card",
+	OpenEyes = "open-eyes",
+	Public = "public",
+}
+
+export enum SpecialTime {
+	Pregame = "pregame",
+	Day = "day",
+	Night = "night",
+	FirstNight = "firstNight",
+	FirstDay = "firstDay",
+	OtherNight = "otherNight",
+	OtherDay = "otherDay",
+}
+
+export enum SpecialGlobal {
+	Townsfolk = "townsfolk",
+	Outsider = "outsider",
+	Minion = "minion",
+	Demon = "demon",
+	Traveller = "traveller",
+	Dead = "dead",
+}
+
+export interface SpecialFeature {
+	type: SpecialType,
+	name: SpecialName,
+	value?: string | number,
+	time?: SpecialTime,
+	global?: SpecialGlobal,
+}
+
 export interface Character {
 	id: string;
 	name: string;
@@ -39,6 +94,7 @@ export interface Character {
 	remindersGlobal?: string[];
 	setup: boolean;
 	jinxes?: Jinx[];
+	special?: SpecialFeature[];
 }
 
 export interface MetaCharacter {
