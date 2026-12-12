@@ -23,34 +23,6 @@ export interface Jinx {
 	reason: string;
 }
 
-export enum SpecialType {
-	Selection = "selection",
-	Ability = "ability",
-	Signal = "signal",
-	Vote = "vote",
-	Reveal = "reveal",
-	Player = "player",
-	Reminder = "reminder",
-}
-
-export enum SpecialName {
-	Grimoire = "grimoire",
-	Pointing = "pointing",
-	GhostVotes = "ghost-votes",
-	DistributeRoles = "distribute-roles",
-	BagDisabled = "bag-disabled",
-	BagDuplicate = "bag-duplicate",
-	EvilDuplicate = "evil-duplicate",
-	GoodDuplicate = "good-duplicate",
-	Multiplier = "multiplier",
-	Hidden = "hidden",
-	ReplaceCharacter = "replace-character",
-	Player = "player",
-	Card = "card",
-	OpenEyes = "open-eyes",
-	Public = "public",
-}
-
 export enum SpecialTime {
 	Pregame = "pregame",
 	Day = "day",
@@ -70,13 +42,31 @@ export enum SpecialGlobal {
 	Dead = "dead",
 }
 
-export interface SpecialFeature {
-	type: SpecialType,
-	name: SpecialName,
-	value?: string | number,
+export interface SpecialSelection {
+	type: "selection",
+	name: "bag-disabled" | "bag-duplicate" | "evil-duplicate" | "good-duplicate",
+}
+
+export interface SpecialAbility {
+	type: "ability",
+	name: "pointing" | "ghost-votes" | "distribute-roles",
 	time?: SpecialTime,
 	global?: SpecialGlobal,
 }
+
+export interface SpecialPlayer { type: "player", name: "open-eyes", time?: SpecialTime }
+
+export type SpecialSignal = { type: "signal", name: "grimoire", time?: SpecialTime }
+	| { type: "signal", name: "card" | "player", time?: SpecialTime, value: string, }
+
+export type SpecialVote = { type: "vote", name: "hidden" }
+	| { type: "vote", name: "multiplier", value: number, }
+
+export interface SpecialReveal { type: "reveal", name: "replace-character" }
+export interface SpecialReminder { type: "reminder", name: "public" }
+
+export type SpecialFeature = SpecialSelection | SpecialAbility | SpecialPlayer
+	| SpecialSignal | SpecialVote | SpecialReveal | SpecialReminder
 
 export interface Character {
 	id: string;
