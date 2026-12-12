@@ -228,6 +228,17 @@ function loadCustomScript(filename: string, content: string, script: Script): Sc
 							error: Error("Objects in a script must have an id"),
 						};
 					}
+					if (item.id == "_meta") {
+						result.characters.push(item as MetaCharacter);
+						continue;
+					}
+					if (!("ability" in item)) {
+						const official = script.official?.characters.find(value => value.id == item.id);
+						if (official) {
+							result.characters.push(official);
+							continue;
+						}
+					}
 					//todo: parse custom character
 					result.characters.push(item.id == "_meta" ? item as MetaCharacter : item as Character);
 					break;
