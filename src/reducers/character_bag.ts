@@ -52,34 +52,19 @@ export function isBagValid(bag: Bag, target?: BagTarget, team?: SetupPlayerTeam)
 	return bag.targets.some(target => isBagValid(bag, target, team));
 }
 
-export type BagAction = { type: "add", characterId: string }
-	| { type: "remove", characterId: string };
+export type BagAction = { type: "set_count", characterId: string, count: number };
 
 export function bagReducer(bag: Bag, action: BagAction): Bag {
 	switch (action.type) {
-		case "add":
+		case "set_count":
 			{
-				const count = bag.characters[action.characterId] + 1;
-				console.debug("Added %s to bag: %d", action.characterId, count);
+				const count = action.count;
+				console.debug("Set %s count in bag: %d", action.characterId, count);
 				let result = {
 					...bag,
 					characters: {
 						...bag.characters,
 						[action.characterId]: count,
-					}
-				};
-				result.targets = calcTargets(result);
-				return result;
-			}
-		case "remove":
-			{
-				const count = Math.max(bag.characters[action.characterId] - 1, 0);
-				console.debug("Removed %s from bag: %d", action.characterId, count);
-				let result = {
-					...bag,
-					characters: {
-						...bag.characters,
-						[action.characterId]: count
 					}
 				};
 				result.targets = calcTargets(result);

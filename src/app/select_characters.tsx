@@ -1,5 +1,5 @@
+import { CountableImage } from "@/components/countable_image";
 import { useGameState } from "@/components/game_state_provider";
-import SelectableImage from "@/components/selectable_image";
 import { countBag, filterTeam, isBagValid, SetupPlayerTeam, useBag } from "@/reducers/character_bag";
 import { Character, Team } from "@/reducers/script";
 import { useState } from "react";
@@ -14,12 +14,11 @@ export default function SelectCharacters() {
 	const selectable_characters: Character[] = filterTeam(game_state.script, team);
 	console.debug("Selectable characters: %o", selectable_characters);
 	function renderList({ item }: { item: Character }) {
-		const selected = bag.characters[item.id] > 0;
-		return (<SelectableImage label={item.id}
+		return (<CountableImage label={item.id}
 			uri={typeof item.image === "string" ? item.image : item.image[0]}
 			width={140} height={140}
-			selected={selected}
-			onPress={() => dispatchBag({ type: selected ? "remove" : "add", characterId: item.id })} />);
+			count={bag.characters[item.id]}
+			onChange={value => dispatchBag({ type: "set_count", characterId: item.id, count: value })} />);
 	}
 
 	function submit() {
