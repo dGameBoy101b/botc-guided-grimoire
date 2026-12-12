@@ -17,7 +17,7 @@ export default function SelectCharacters() {
 		return (<CountableImage label={item.id}
 			uri={typeof item.image === "string" ? item.image : item.image[0]}
 			width={140} height={140}
-			count={bag.characters[item.id]}
+			count={bag.characters[item.id]} max={bag.maximums[item.id]}
 			onChange={value => dispatchBag({ type: "set_count", characterId: item.id, count: value })} />);
 	}
 

@@ -1,0 +1,47 @@
+import { Bag } from "./character_bag";
+import { officialDuplications } from "./official_data";
+import { Character, MetaCharacter, SpecialSelection, Team } from "./script";
+
+function findCharacter(script: Array<MetaCharacter | Character>, id: string): Character | undefined {
+	if (id == "_meta") { throw Error("The meta character is not a valid character id"); }
+	return script.find(value => value.id == id) as Character | undefined;
+}
+function filterTeams(script: Array<MetaCharacter | Character>, teams: Set<Team>): Array<Character> {
+	return script.filter(value => value.id != "_meta" && teams.has((value as Character).team)) as Character[];
+}
+
+export function calcMaximums(bag: Bag): { [id: string]: number } {
+	let dupGood: boolean = false;
+	let dupEvil: boolean = false;
+	let maxCounts: { [id: string]: number } = {};
+	function hasSpecialSelection(id: string, name: SpecialSelection["name"]): boolean {
+		return findCharacter(bag.script.characters, id)?.special?.find(value => value.type == "selection" && value.name == name) !== undefined;
+	}
+	for (const char in bag.characters) {
+		dupEvil ||= bag.characters[char] > 0 && hasSpecialSelection(char, "evil-duplicate");
+		dupGood ||= bag.characters[char] > 0 && hasSpecialSelection(char, "good-duplicate");
+		console.debug("%s can%s have duplicates: %d", char, hasSpecialSelection(char, "bag-duplicate") ? "" : "not", officialDuplications[char] || 1)
+		maxCounts[char] = hasSpecialSelection(char, "bag-duplicate")
+			? officialDuplications[char] : 1; //todo: add custom character support
+
+	}
+	console.debug("Initial calculated maximums: %o", maxCounts);
+	if (dupEvil) {
+		for (const char of filterTeams(bag.script.characters, new Set([Team.Minion, Team.Demon]))) {
+			maxCounts[char.id] = Infinity;
+		}
+		console.debug("Duplicate evils allowed by %o: %o",
+			bag.script.characters.find(char => bag.characters[char.id] > 0 && hasSpecialSelection(char.id, "evil-duplicate")),
+			maxCounts);
+	}
+	if (dupGood) {
+		for (const char of filterTeams(bag.script.characters, new Set([Team.Townsfolk, Team.Outsider]))) {
+			maxCounts[char.id] = Infinity;
+		}
+		console.debug("Duplicate goods allowed by %o: %o",
+			bag.script.characters.find(char => bag.characters[char.id] > 0 && hasSpecialSelection(char.id, "good-duplicate")),
+			maxCounts);
+	}
+	console.info("Calculated maximums: %o", maxCounts);
+	return maxCounts;
+}

@@ -87,3 +87,8 @@ export const officialModifications = {
 	legion: new CharacterMod("t?&o?&m=0&d?"),
 	atheist: new CharacterMod("t?&o?&m=0&d=0"),
 };
+
+export const officialDuplications: { [id: string]: number } = {
+	villageidiot: 3,
+	legion: Infinity,
+};

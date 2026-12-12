@@ -1,5 +1,6 @@
 import { useReducer } from "react";
 import { BagTarget, calcTargets } from "./bag_composition";
+import { calcMaximums } from "./bag_duplication";
 import { Character, Script, Team } from "./script";
 
 export type SetupPlayerTeam = Team.Townsfolk | Team.Outsider | Team.Minion | Team.Demon;
@@ -10,6 +11,7 @@ export class Bag {
 	script: Script;
 	playerCount: number;
 	characters: { [id: string]: number } = {};
+	maximums: { [id: string]: number } = {};
 	targets: BagTarget[];
 
 	constructor(script: Script, playerCount: number) {
@@ -22,6 +24,7 @@ export class Bag {
 			character = character as Character;
 			this.characters[character.id] = npcTeams.includes(character.team) ? 1 : 0;
 		}
+		this.maximums = calcMaximums(this);
 		console.debug("Calculating initial targets");
 		this.targets = calcTargets(this);
 	}
@@ -67,6 +70,10 @@ export function bagReducer(bag: Bag, action: BagAction): Bag {
 						[action.characterId]: count,
 					}
 				};
+				result.maximums = calcMaximums(result);
+				for (const char in result.characters) {
+					result.characters[char] = Math.max(0, Math.min(result.characters[char], result.maximums[char]));
+				}
 				result.targets = calcTargets(result);
 				return result;
 			}
