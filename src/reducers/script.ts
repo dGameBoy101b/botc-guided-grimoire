@@ -1,3 +1,4 @@
+import { OfficialData } from "./official_data";
 import { SpecialFeature } from "./special_feature";
 
 export enum Team {
@@ -54,16 +55,6 @@ export interface MetaCharacter {
 	bootlegger?: string[];
 	firstNight: string[];
 	otherNight: string[];
-}
-
-export interface NightOrder {
-	firstNight: string[];
-	otherNight: string[];
-}
-
-export interface OfficialData {
-	characters: Character[];
-	nightOrder: NightOrder;
 }
 
 export interface Script {

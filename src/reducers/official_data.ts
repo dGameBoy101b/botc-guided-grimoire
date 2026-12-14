@@ -1,7 +1,17 @@
 import { fetch } from "expo/fetch";
 import { Dispatch, useEffect } from 'react';
 import { CharacterMod } from "./bag_composition";
-import { Character, Jinx, NightOrder, OfficialData, OfficialEdition, Team } from "./script";
+import { Character, Jinx, OfficialEdition, Team } from "./script";
+
+export interface NightOrder {
+	firstNight: string[];
+	otherNight: string[];
+}
+
+export interface OfficialData {
+	characters: Character[];
+	nightOrder: NightOrder;
+}
 
 export function useOfficialDataEffect(data: OfficialData | undefined, dispatch: Dispatch<OfficialData>) {
 	let ignore = false;
