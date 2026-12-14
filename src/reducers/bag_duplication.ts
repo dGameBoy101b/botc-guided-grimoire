@@ -18,10 +18,11 @@ export function calcMaximums(bag: Bag): { [id: string]: number } {
 		return findCharacter(bag.script.characters, id)?.special?.find(value => value.type == "selection" && value.name == name) !== undefined;
 	}
 	for (const char in bag.characters) {
-		dupEvil ||= bag.characters[char] > 0 && hasSpecialSelection(char, "evil-duplicate");
-		dupGood ||= bag.characters[char] > 0 && hasSpecialSelection(char, "good-duplicate");
+		const isInPlaySetup = bag.characters[char] > 0 && (findCharacter(bag.script.characters, char)?.setup || false);
+		dupEvil ||= isInPlaySetup && hasSpecialSelection(char, "evil-duplicate");
+		dupGood ||= isInPlaySetup && hasSpecialSelection(char, "good-duplicate");
 		console.debug("%s can%s have duplicates: %d", char, hasSpecialSelection(char, "bag-duplicate") ? "" : "not", officialDuplications[char] || 1)
-		maxCounts[char] = hasSpecialSelection(char, "bag-duplicate")
+		maxCounts[char] = isInPlaySetup && hasSpecialSelection(char, "bag-duplicate")
 			? officialDuplications[char] : 1; //todo: add custom character support
 
 	}
