@@ -1,6 +1,7 @@
 import { Bag } from "./character_bag";
 import { officialDuplications } from "./official_data";
-import { Character, MetaCharacter, SpecialSelection, Team } from "./script";
+import { Character, MetaCharacter, Team } from "./script";
+import { SpecialSelection, findSpecial } from "./special_feature";
 
 function findCharacter(script: Array<MetaCharacter | Character>, id: string): Character | undefined {
 	if (id == "_meta") { throw Error("The meta character is not a valid character id"); }
@@ -15,7 +16,8 @@ export function calcMaximums(bag: Bag): { [id: string]: number } {
 	let dupEvil: boolean = false;
 	let maxCounts: { [id: string]: number } = {};
 	function hasSpecialSelection(id: string, name: SpecialSelection["name"]): boolean {
-		return findCharacter(bag.script.characters, id)?.special?.find(value => value.type == "selection" && value.name == name) !== undefined;
+		const character = findCharacter(bag.script.characters, id);
+		return character !== undefined && findSpecial(character, "selection", name) !== undefined;
 	}
 	for (const char in bag.characters) {
 		const isInPlaySetup = bag.characters[char] > 0 && (findCharacter(bag.script.characters, char)?.setup || false);
