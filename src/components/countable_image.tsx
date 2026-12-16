@@ -1,9 +1,10 @@
+import { ImageSource } from "expo-image";
 import { Button, DimensionValue, TextInput, View } from "react-native";
 import SelectableImage from "./selectable_image";
 
 export interface CountableImageProps {
 	label: string;
-	uri: string;
+	uri: ImageSource | string | number;
 	width: DimensionValue;
 	height: DimensionValue;
 	count: number;

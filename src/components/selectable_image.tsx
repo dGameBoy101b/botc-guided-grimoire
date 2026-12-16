@@ -1,19 +1,19 @@
-import { Image } from 'expo-image';
+import { Image, ImageSource } from 'expo-image';
 import { DimensionValue, Pressable } from 'react-native';
 import { grimPurple } from './colors';
 
 type Props = {
-	label: string;
-	uri: string;
-	width: DimensionValue;
-	height:DimensionValue;
-	selected: boolean;
-	onPress: () => void;
+  label: string;
+  uri: ImageSource | string | number;
+  width: DimensionValue;
+  height: DimensionValue;
+  selected: boolean;
+  onPress: () => void;
 };
 
 export default function SelectableImage({ label, uri, width, height, selected, onPress }: Props) {
-	return (
-		<Pressable
+  return (
+    <Pressable
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
@@ -31,5 +31,5 @@ export default function SelectableImage({ label, uri, width, height, selected, o
         alt={label}
       />
     </Pressable>
-	);
+  );
 }
