@@ -1,58 +1,76 @@
 import { AssetKey, assetMap } from '@/generated/botcImageMap';
 import { ImageSource } from 'expo-image';
+import { Dispatch, useEffect } from 'react';
 import { CharacterMod } from "./bag_composition";
-import { Character, Jinx, Team } from "./script";
+import { Character, Jinx, OfficialEdition, Team } from "./script";
 
 export interface NightOrder {
 	firstNight: string[];
 	otherNight: string[];
 }
 
-export const officialNightOrder: NightOrder = require("@/data/botc/nightsheet.json");
-
-function findNightIndex(characterId: string, night_order: string[]): number {
-	return Math.max(night_order.indexOf(characterId), 0);
+export interface OfficialData {
+	characters: Character[];
+	nightOrder: NightOrder;
 }
 
-interface JinxData {
-	id: string;
-	jinx: Jinx[];
-}
+export function useOfficialDataEffect(data: OfficialData | undefined, dispatch: Dispatch<OfficialData>) {
+	let ignore = false;
+	async function loadOfficialData() {
+		if (ignore || data) {
+			console.debug("Ignored official data fetch");
+			return;
+		}
 
-const jinxData: JinxData[] = require("@/data/botc/jinxes.json");
-const characterData: Character[] = require("@/data/botc/roles.json");
+		console.debug("Fetching official data...");
+		type DataPack = [Character[], NightOrder, { id: string, jinxes: Jinx[] }[]];
+		const [characters, night_order, jinxes]: DataPack = [require("@/data/botc/roles.json"),require("@/data/botc/nightsheet.json"),require("@/data/botc/jinxes.json")];
 
-export const officialCharacters = characterData.map((character: Character) => {
-	return {
-		...character,
-		firstNight: findNightIndex(character.id, officialNightOrder.firstNight),
-		otherNight: findNightIndex(character.id, officialNightOrder.otherNight),
-		jinxes: jinxData.find(value => value.id == character.id)?.jinx || [],
-		image: getOfficialCharacterImages(character.id, character.team)
-	};
-});
+		console.debug("Processing official data...");
+		function findNightIndex(characterId: string, night_order: string[]) {
+			return Math.max(night_order.indexOf(characterId), 0);
+		}
+		function getImages(characterId: string, team: Team) {
+			switch (team) {
+				case Team.Townsfolk:
+				case Team.Outsider:
+					return [officialCharacterImage(characterId, "g"), officialCharacterImage( characterId, "e")];
+				case Team.Minion:
+				case Team.Demon:
+					return [officialCharacterImage(characterId, "e"), officialCharacterImage(characterId, "g")];
+				case Team.Traveller:
+					return [officialCharacterImage(characterId), officialCharacterImage(characterId, "g"), officialCharacterImage( characterId, "e")];
+				case Team.Fabled:
+				case Team.Loric:
+					return [officialCharacterImage(characterId)];
+			}
+		}
 
-function getOfficialCharacterImages(characterId: string, team: Team): ImageSource[] {
-	switch (team) {
-		case Team.Townsfolk:
-		case Team.Outsider:
-			return [officialCharacterImage(characterId, "g"), officialCharacterImage(characterId, "e")];
-		case Team.Minion:
-		case Team.Demon:
-			return [officialCharacterImage(characterId, "e"), officialCharacterImage(characterId, "g")];
-		case Team.Traveller:
-			return [officialCharacterImage(characterId), officialCharacterImage(characterId, "g"), officialCharacterImage(characterId, "e")];
-		case Team.Fabled:
-		case Team.Loric:
-			return [officialCharacterImage(characterId)];
+		dispatch({
+			nightOrder: night_order,
+			characters: characters.map((character: Character) => {
+				return {
+					...character,
+					firstNight: findNightIndex(character.id, night_order.firstNight),
+					otherNight: findNightIndex(character.id, night_order.otherNight),
+					jinxes: jinxes.find(value => value.id == character.id)?.jinxes || [],
+					image: getImages(character.id, character.team)
+				};
+			})
+		});
 	}
+	return useEffect(() => {
+		loadOfficialData();
+		return () => { ignore = true; };
+	});
 }
 
+export type ImageEdition = OfficialEdition | "generic" | "carousel" | "fabled" | "loric";
 export type ImageAlignment = "g" | "e";
 
-export function officialCharacterImage(id: string, alignment?: ImageAlignment): ImageSource {
+export function officialCharacterImage(id: string, alignment?: ImageAlignment): number {
 	const key = `${id}${alignment ? "_" + alignment : ""}` as AssetKey;
-	return { uri: assetMap[key], width: 400, height: 400 };
+	return assetMap[key];
 }
 
 export const officialModifications = {

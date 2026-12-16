@@ -1,6 +1,7 @@
 import AlertModal from "@/components/alert_modal";
 import { useGameState, useGameStateDispatch } from "@/components/game_state_provider";
 import SelectableImage from "@/components/selectable_image";
+import { useOfficialDataEffect } from "@/reducers/official_data";
 import { Edition } from "@/reducers/script";
 import { DocumentPickerAsset, getDocumentAsync } from 'expo-document-picker';
 import { File } from "expo-file-system";
@@ -16,7 +17,9 @@ export default function Script() {
 	const dispatch = useGameStateDispatch();
 	const buttonWidth = 150;
 	const buttonHeight = 150;
-	const disableImport = edition == Edition.Custom && !(file && fileContent);
+	const disableImport = !script.official || (edition == Edition.Custom && !(file && fileContent));
+
+	useOfficialDataEffect(script.official, (value) => dispatch({ type: "load_official", data: value }));
 
 	function onLoadCustom() {
 		setEdition(Edition.Custom);
@@ -57,6 +60,7 @@ export default function Script() {
 			<View style={{ flexDirection: "row", justifyContent: "space-between", width: "100%" }}>
 				<Button title="Load Custom" onPress={onLoadCustom} />
 				<View style={{ flexGrow: 1, flexDirection: "column" }}>
+					{!script.official && (<Text>Loading official data...</Text>)}
 					{file && !fileContent && (<Text>Reading custom file...</Text>)}
 				</View>
 				<Button title="Import" disabled={disableImport} onPress={() => dispatch({ type: "load_script", edition: edition, filename: file?.uri || "", content: fileContent })} />

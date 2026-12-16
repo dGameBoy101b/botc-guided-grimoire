@@ -28,7 +28,7 @@ export default function SelectCharacters() {
 	function renderTabButton(value?: SetupPlayerTeam) {
 		const count = countBag(bag, value);
 		const targets = bag.targets.map(target => target[value || "total"]);
-		console.debug("Rendering targets: %d/%o", count, targets);
+		console.debug("Rendering targets: %d/%s", count, targets.join("|"));
 		return (
 			<View style={{ flexDirection: "column" }}>
 				{value ? <Button title={value} onPress={() => { setTeam(value); console.debug("Opened tab: %s", value) }} disabled={team == value} />

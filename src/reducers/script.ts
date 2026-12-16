@@ -1,5 +1,5 @@
 import { ImageSource } from "expo-image";
-import { officialCharacters, officialNightOrder } from "./official_data";
+import { OfficialData } from "./official_data";
 import { SpecialFeature } from "./special_feature";
 
 export enum Team {
@@ -33,7 +33,7 @@ export interface Character {
 	team: Team;
 	ability: string;
 	flavor: string;
-	image: ImageSource[];
+	image: string[]|number[]|ImageSource[];
 	firstNight: number;
 	firstNightReminder?: string;
 	otherNight: number;
@@ -64,6 +64,7 @@ export function isMetaCharacter(character: MetaCharacter | Character): character
 
 export interface Script {
 	error?: Error;
+	official?: OfficialData
 	characters: Array<MetaCharacter | Character>;
 }
 
@@ -73,17 +74,24 @@ export const initialScript: Script = {
 
 export type ScriptAction = { type: "new_game" }
 	| { type: "clear_error" }
+	| { type: "load_official", data: OfficialData }
 	| { type: "load_script", edition: OfficialEdition }
 	| { type: "load_script", edition: Edition.Custom, filename: string, content: string };
 
 export function scriptReducer(script: Script, action: ScriptAction): Script {
 	switch (action.type) {
 		case "new_game":
-			const result = { characters: [] };
+			const result = { characters: [], official: script.official };
 			console.debug("Clearing script: %o", result);
 			return result;
 		case "clear_error":
 			return { ...script, error: undefined };
+		case "load_official":
+			console.log("Loaded official data: %o", action.data);
+			return {
+				...script,
+				official: action.data
+			}
 		case "load_script":
 			switch (action.edition) {
 				case Edition.TroubleBrewing:
@@ -97,14 +105,17 @@ export function scriptReducer(script: Script, action: ScriptAction): Script {
 }
 
 function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
+	if (!script.official) {
+		throw new Error("Official characters not loaded yet");
+	}
 	console.debug("Loading official script: %s", edition);
 
 	let result: Script = {
 		...script,
-		characters: officialCharacters.filter(value => value.edition == edition)
+		characters: script.official.characters.filter(value => value.edition == edition)
 	};
 
-	function createMetaCharacter(): MetaCharacter {
+	function createMetaCharacter(official: OfficialData): MetaCharacter {
 		function filterNightOrder(night_order: string[]) {
 			return night_order.filter(order => result.characters.some(character => character.id == order));
 		}
@@ -112,8 +123,8 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 		const common = {
 			author: "Steven Medway",
 			bootlegger: [],
-			firstNight: filterNightOrder(officialNightOrder.firstNight),
-			otherNight: filterNightOrder(officialNightOrder.otherNight),
+			firstNight: filterNightOrder(official.nightOrder.firstNight),
+			otherNight: filterNightOrder(official.nightOrder.otherNight),
 			hideTitle: false,
 		};
 
@@ -144,7 +155,7 @@ function loadOfficialScript(edition: OfficialEdition, script: Script): Script {
 				}
 		}
 	}
-	result.characters.splice(0, 0, createMetaCharacter());
+	result.characters.splice(0, 0, createMetaCharacter(script.official));
 
 	console.log("Loaded official script %s: %o", edition, result);
 	return result;
@@ -174,7 +185,7 @@ function loadCustomScript(filename: string, content: string, script: Script): Sc
 						continue;
 					}
 					if (!("ability" in item)) {
-						const official = officialCharacters.find(value => value.id == item.id);
+						const official = script.official?.characters.find(value => value.id == item.id);
 						if (official) {
 							result.characters.push(official);
 							continue;
@@ -186,7 +197,10 @@ function loadCustomScript(filename: string, content: string, script: Script): Sc
 				}
 			case "string":
 				{
-					const character = officialCharacters.find(character => character.id == item);
+					if (!script.official) {
+						throw new Error("Official characters not loaded yet");
+					}
+					const character = script.official.characters.find(character => character.id == item);
 					if (!character) {
 						return {
 							...result,
