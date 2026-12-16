@@ -43,15 +43,15 @@ export default function Script() {
 			<View>
 				<View style={{ flexDirection: "column" }}>
 					<View style={{ flexDirection: "row", justifyContent: "center", width: "100%" }}>
-						<SelectableImage label="Trouble Brewing" uri="https://release.botc.app/resources/editions/tb/logo.webp" width={buttonWidth} height={buttonHeight}
+						<SelectableImage label="Trouble Brewing" uri={require("@/images/botc/tb_logo.webp")} width={buttonWidth} height={buttonHeight}
 							selected={edition == Edition.TroubleBrewing} onPress={() => setEdition(Edition.TroubleBrewing)} />
-						<SelectableImage label="Bad Moon Rising" uri="https://release.botc.app/resources/editions/bmr/logo.webp" width={buttonWidth} height={buttonHeight}
+						<SelectableImage label="Bad Moon Rising" uri={require("@/images/botc/bmr_logo.webp")} width={buttonWidth} height={buttonHeight}
 							selected={edition == Edition.BadMoonRising} onPress={() => setEdition(Edition.BadMoonRising)} />
 					</View>
 					<View style={{ flexDirection: "row", justifyContent: "center", width: "100%" }}>
-						<SelectableImage label="Sects & Violets" uri="https://release.botc.app/resources/editions/snv/logo.webp" width={buttonWidth} height={buttonHeight}
+						<SelectableImage label="Sects & Violets" uri={require("@/images/botc/snv_logo.webp")} width={buttonWidth} height={buttonHeight}
 							selected={edition == Edition.SectsAndViolets} onPress={() => setEdition(Edition.SectsAndViolets)} />
-						<SelectableImage label="Custom" uri="https://release.botc.app/resources/editions/custom/logo.webp" width={buttonWidth} height={buttonHeight}
+						<SelectableImage label="Custom" uri={require("@/images/botc/custom_logo.webp")} width={buttonWidth} height={buttonHeight}
 							selected={edition == Edition.Custom} onPress={() => setEdition(Edition.Custom)} />
 					</View>
 				</View>

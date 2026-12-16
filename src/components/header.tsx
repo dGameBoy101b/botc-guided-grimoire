@@ -7,7 +7,7 @@ import ConfirmModal from "./confirm_modal";
 import { useGameStateDispatch } from "./game_state_provider";
 
 export default function Header({ options }: { options: { title?: string } }) {
-	const cccImage = useImage("https://release.botc.app/resources/community/ccc-parchment.png");
+	const cccImage = useImage(require("@/images/botc/ccc-parchment.png"));
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [newGameOpen, setNewGameOpen] = useState(false);
 	const router = useRouter();
