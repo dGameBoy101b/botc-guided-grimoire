@@ -1,3 +1,4 @@
+import { AssetKey, assetMap } from '@/generated/botcImageMap';
 import { ImageSource } from 'expo-image';
 import { CharacterMod } from "./bag_composition";
 import { Character, Jinx, Team } from "./script";
@@ -50,7 +51,8 @@ function getOfficialCharacterImages(characterId: string, team: Team): ImageSourc
 export type ImageAlignment = "g" | "e";
 
 export function officialCharacterImage(id: string, alignment?: ImageAlignment): ImageSource {
-	return { uri: `${id}${alignment ? "_" + alignment : ""}.webp`, width: 400, height: 400 };
+	const key = `${id}${alignment ? "_" + alignment : ""}` as AssetKey;
+	return { uri: assetMap[key], width: 400, height: 400 };
 }
 
 export const officialModifications = {
