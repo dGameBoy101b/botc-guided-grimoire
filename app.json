@@ -32,6 +32,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-asset",
+        {
+          "assets": [
+            "./src/images"
+          ]
+        }
       ]
     ],
     "experiments": {
