@@ -58,6 +58,10 @@ export interface MetaCharacter {
 	otherNight: string[];
 }
 
+export function isMetaCharacter(character: MetaCharacter | Character): character is MetaCharacter {
+	return character.id == "_meta";
+}
+
 export interface Script {
 	error?: Error;
 	characters: Array<MetaCharacter | Character>;
@@ -165,8 +169,8 @@ function loadCustomScript(filename: string, content: string, script: Script): Sc
 							error: Error("Objects in a script must have an id"),
 						};
 					}
-					if (item.id == "_meta") {
-						result.characters.push(item as MetaCharacter);
+					if (isMetaCharacter(item as MetaCharacter | Character)) {
+						result.characters.push(item);
 						continue;
 					}
 					if (!("ability" in item)) {
@@ -177,7 +181,7 @@ function loadCustomScript(filename: string, content: string, script: Script): Sc
 						}
 					}
 					//todo: parse custom character
-					result.characters.push(item.id == "_meta" ? item as MetaCharacter : item as Character);
+					result.characters.push(item as Character);
 					break;
 				}
 			case "string":

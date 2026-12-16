@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import { BagTarget, calcTargets } from "./bag_composition";
 import { calcMaximums } from "./bag_duplication";
-import { Character, Script, Team } from "./script";
+import { Character, isMetaCharacter, Script, Team } from "./script";
 
 export type SetupPlayerTeam = Team.Townsfolk | Team.Outsider | Team.Minion | Team.Demon;
 export const setupPlayerTeams = new Set([Team.Townsfolk, Team.Outsider, Team.Minion, Team.Demon]);
@@ -18,10 +18,9 @@ export class Bag {
 		this.script = script;
 		this.playerCount = playerCount;
 		for (let character of script.characters) {
-			if (character.id == "_meta") {
+			if (isMetaCharacter(character)) {
 				continue;
 			}
-			character = character as Character;
 			this.characters[character.id] = npcTeams.includes(character.team) ? 1 : 0;
 		}
 		this.maximums = calcMaximums(this);
@@ -32,7 +31,7 @@ export class Bag {
 
 export function filterTeam(script: Script, team: Team | Iterable<Team>): Character[] {
 	const teams = new Set(typeof team == "string" ? [team] : team);
-	return script.characters.filter(character => { return character.id != "_meta" && teams.has((character as Character).team) }) as Character[];
+	return script.characters.filter(character => { return !isMetaCharacter(character) && teams.has(character.team) }) as Character[];
 }
 
 export function countBag(bag: Bag, team?: SetupPlayerTeam): number {

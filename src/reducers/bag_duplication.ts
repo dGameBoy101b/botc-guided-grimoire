@@ -1,14 +1,14 @@
 import { Bag } from "./character_bag";
 import { officialDuplications } from "./official_data";
-import { Character, MetaCharacter, Team } from "./script";
-import { SpecialSelection, findSpecial } from "./special_feature";
+import { Character, isMetaCharacter, MetaCharacter, Team } from "./script";
+import { findSpecial, SpecialSelection } from "./special_feature";
 
 function findCharacter(script: Array<MetaCharacter | Character>, id: string): Character | undefined {
 	if (id == "_meta") { throw Error("The meta character is not a valid character id"); }
-	return script.find(value => value.id == id) as Character | undefined;
+	return script.find(value => !isMetaCharacter(value) && value.id == id) as Character | undefined;
 }
 function filterTeams(script: Array<MetaCharacter | Character>, teams: Set<Team>): Array<Character> {
-	return script.filter(value => value.id != "_meta" && teams.has((value as Character).team)) as Character[];
+	return script.filter(value => !isMetaCharacter(value) && teams.has(value.team)) as Character[];
 }
 
 export function calcMaximums(bag: Bag): { [id: string]: number } {
